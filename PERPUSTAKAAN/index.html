@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f2" />
+    <title>Sistem Peminjaman Perpustakaan</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <section class="auth-screen" id="authScreen" aria-labelledby="authHeading">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="#masuk" aria-label="PustakaGo">
+          <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="#edf4ff" />
+            <path d="M12 14.5c4.8-2.4 9-1.2 12 1v19c-3-2.2-7.2-3.4-12-1v-19Z" fill="#4d83bd" />
+            <path d="M36 14.5c-4.8-2.4-9-1.2-12 1v19c3-2.2 7.2-3.4 12-1v-19Z" fill="#e5484d" />
+            <path d="M24 15.5v19" stroke="#fff" stroke-width="2" />
+          </svg>
+          <span class="logo-word">Pustaka<strong>Go</strong></span>
+        </a>
+        <p class="eyebrow auth-eyebrow">PERPUSTAKAAN SMKN 11 SEMARANG</p>
+        <h1 id="authHeading">Selamat datang</h1>
+        <p class="auth-copy" id="authCopy">Masuk untuk memulai peminjaman buku.</p>
+        <div class="auth-roles" role="tablist" aria-label="Jenis akun">
+          <button type="button" class="auth-role active" id="borrowerTab" role="tab" aria-selected="true">Peminjam</button>
+          <button type="button" class="auth-role" id="staffTab" role="tab" aria-selected="false">Staff / Guru</button>
+        </div>
+        <form id="authForm">
+          <label id="accountNameField" hidden>Nama lengkap
+            <input id="accountName" type="text" autocomplete="name" placeholder="Nama Anda" />
+          </label>
+          <label id="staffCodeField" hidden>Kode aktivasi staff
+            <input id="staffCode" type="password" autocomplete="off" placeholder="Masukkan kode dari pengelola" />
+          </label>
+          <label>Email
+            <input id="accountEmail" type="email" autocomplete="username" placeholder="nama@email.com" required />
+          </label>
+          <label>Kata sandi
+            <span class="password-input-wrap">
+              <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" minlength="6" required />
+              <button type="button" class="password-toggle" id="passwordToggle" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </span>
+          </label>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+          <button class="primary-button auth-submit" id="authSubmit" type="submit">Masuk <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch"><span id="authSwitchText">Belum punya akun?</span> <button type="button" class="text-button" id="authSwitch">Daftar sekarang</button></p>
+        <p class="auth-local-note">Akun disimpan di browser perangkat ini.</p>
+      </div>
+    </section>
+
+    <div id="appView" hidden>
+      <header class="topbar">
+        <a class="brand" href="#beranda" aria-label="Beranda PustakaGo">
+          <svg class="logo-mark header-logo" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="#edf4ff" />
+            <path d="M12 14.5c4.8-2.4 9-1.2 12 1v19c-3-2.2-7.2-3.4-12-1v-19Z" fill="#4d83bd" />
+            <path d="M36 14.5c-4.8-2.4-9-1.2-12 1v19c3-2.2 7.2-3.4 12-1v-19Z" fill="#e5484d" />
+            <path d="M24 15.5v19" stroke="#fff" stroke-width="2" />
+          </svg>
+          <span class="logo-word">Pustaka<strong>Go</strong><small>SMKN 11 Semarang</small></span>
+        </a>
+        <div class="topbar-actions"><span class="topbar-label">Sistem Peminjaman Buku</span><button type="button" class="logout-button" id="logoutButton">Keluar</button></div>
+      </header>
+
+      <main class="page-shell" id="beranda">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">PERPUSTAKAAN SEKOLAH MODERN BERBASIS WEB</p>
+          <h1>Pinjam buku,<br /><span>perluas ilmu dan pengetahuan.</span></h1>
+          <p class="welcome-copy">PEMINJAMAN BUKU DEGAN MUDAH DAN CEPAT</p>
+        </div>
+      
+      </section>
+
+      <section class="stats" aria-label="Ringkasan perpustakaan">
+        <article class="stat-card"><span class="stat-icon green">▤</span><div><p> judul buku</p><strong id="totalTitles">0</strong></div></article>
+        <article class="stat-card"><span class="stat-icon orange">✓</span><div><p>Buku tersedia</p><strong id="availableTitles">0</strong></div></article>
+        <article class="stat-card"><span class="stat-icon purple">↗</span><div><p>Buku dipinjam</p><strong id="activeLoans">0</strong></div></article>
+      </section>
+
+      <section class="panel popular-panel" aria-labelledby="popularHeading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">FAVORIT PEMINJAM</p><h2 id="popularHeading">Buku populer</h2></div>
+          <label class="period-picker">Periode
+            <select id="popularPeriod" aria-label="Periode buku populer">
+              <option value="week">Minggu ini</option>
+              <option value="month" selected>Bulan ini</option>
+              <option value="year">Tahun ini</option>
+            </select>
+          </label>
+        </div>
+        <ol class="popular-list" id="popularList" aria-live="polite"></ol>
+      </section>
+
+      <section class="panel staff-tools" id="staffTools" aria-labelledby="staffToolsHeading" hidden>
+        <div class="panel-heading">
+          <div><p class="eyebrow">KHUSUS STAFF / GURU</p><h2 id="staffToolsHeading">Kelola katalog buku</h2></div>
+        </div>
+        <form id="bookForm" class="book-form">
+          <label>Judul buku<input id="newBookTitle" type="text" placeholder="Masukkan judul buku" required /></label>
+          <label>Penulis<input id="newBookAuthor" type="text" placeholder="Nama penulis" required /></label>
+          <label>Jumlah stok<input id="newBookStock" type="number" min="0" step="1" value="1" required /></label>
+          <button class="primary-button" type="submit">Tambah buku <span aria-hidden="true">＋</span></button>
+        </form>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel form-panel" aria-labelledby="formHeading">
+          <div class="panel-heading">
+            <div><p class="eyebrow">FORMULIR</p><h2 id="formHeading">Peminjaman buku</h2></div>
+            <span class="step-badge">01</span>
+          </div>
+          <form id="loanForm">
+            <div class="form-row">
+              <label>Nama siswa/siswi<input id="studentName" name="studentName" type="text" placeholder="Contoh: Bagas Achyar Rosadi" autocomplete="name" required /></label>
+              <label>Kelas<input id="studentClass" name="studentClass" type="text" placeholder="Contoh: X PPLG 3" required /></label>
+            </div>
+            <label>NISN siswa/siswi<input id="studentId" name="studentId" type="text" placeholder="Masukkan ID siswa/siswi" required /></label>
+            <label>Pilih buku
+              <select id="bookSelect" name="book" required>
+                <option value="">Pilih Judul Buku</option>
+              </select>
+            </label>
+            <div id="availabilityMessage" class="availability-message" role="status" aria-live="polite" hidden>
+              <span id="availabilityText">Buku  tidak tersedia.</span>
+              <button type="button" id="chooseAnother" class="text-button">Pilih buku lainnya ↗</button>
+            </div>
+            <div class="form-row date-row">
+              <label>Tanggal pinjam<input id="borrowDate" name="borrowDate" type="date" required /></label>
+              <label>Batas pengembalian<input id="returnDate" name="returnDate" type="date" required /></label>
+            </div>
+            <button class="primary-button" type="submit">Catat peminjaman <span aria-hidden="true">→</span></button>
+            <p class="form-note">Pastikan data siswa dan Buku sudah benar.</p>
+          </form>
+        </section>
+
+        <aside class="panel catalog-panel" aria-labelledby="catalogHeading">
+          <div class="panel-heading">
+            <div><p class="eyebrow">KOLEKSI</p><h2 id="catalogHeading">Katalog buku</h2></div>
+            <span class="catalog-count" id="catalogCount">0 judul</span>
+          </div>
+          <p class="section-hint">Pilih buku yang tersedia untuk dipinjam.</p>
+          <ul id="catalogList" class="catalog-list"></ul>
+          <div class="catalog-tip"><span aria-hidden="true"></span><p>Jika buku yang dipilih tidak tersedia, Anda bisa kembali ke pilihan buku dan memilih judul lain.</p></div>
+        </aside>
+      </div>
+
+      <section class="panel loans-panel" aria-labelledby="loansHeading">
+        <div class="panel-heading loans-heading">
+          <div><p class="eyebrow">AKTIVITAS</p><h2 id="loansHeading">Daftar peminjaman</h2></div>
+          <span class="loan-count" id="loanCount">0 peminjaman</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>NISN Peminjam</th><th>PEMINJAM</th><th>BUKU</th><th>TANGGAL PINJAM</th><th>BATAS KEMBALI</th><th>STATUS</th><th></th></tr></thead>
+            <tbody id="loansTableBody"></tbody>
+          </table>
+          <div id="emptyState" class="empty-state"><span aria-hidden="true"></span><strong>Belum ada peminjaman</strong><p>Data peminjaman yang dicatat akan muncul di sini.</p></div>
+        </div>
+      </section>
+      <footer>PustakaGo <span>•</span> Mari membaca setiap hari</footer>
+      </main>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
